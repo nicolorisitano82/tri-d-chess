@@ -10,11 +10,12 @@ export const NAV = [
 ];
 
 /**
- * page({ site, path, title, description, body, crumbs, jsonld, image, imageAlt, type })
+ * page({ site, path, title, description, body, crumbs, jsonld, image, imageAlt, type, lang, locale, alternates })
+ * alternates: [[hreflang, path], ...] for the same page in other languages (include the page itself).
  * path: "/rules/chess/" (trailing slash); crumbs: [[name, path], ...] without Home.
  */
 export function page({ site, path, title, description, body, crumbs = [], jsonld = [], image = '/assets/og-image.jpg',
-  imageAlt = 'Tri-D Chess: a three-dimensional chessboard with three main levels and four attack boards in space', type = 'website', noindex = false }) {
+  imageAlt = 'Tri-D Chess: a three-dimensional chessboard with three main levels and four attack boards in space', type = 'website', noindex = false, lang = 'en', locale = 'en_US', alternates = [] }) {
   const url = site + path;
   const fullTitle = path === '/' ? title : `${title} · Tri-D Chess`;
   const ld = [...jsonld];
@@ -28,13 +29,14 @@ export function page({ site, path, title, description, body, crumbs = [], jsonld
     : '';
   const nav = NAV.map(([n, p]) => `<a href="${p}"${path.startsWith(p) && p !== '/' ? ' aria-current="page"' : ''}${n === 'Play' ? ' class="navplay"' : ''}>${n}</a>`).join('\n      ');
   return `<!doctype html>
-<html lang="en">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${url}">
+${alternates.map(([hl, p]) => `<link rel="alternate" hreflang="${hl}" href="${site}${p}">`).join('\n')}
 ${noindex ? '<meta name="robots" content="noindex">\n' : ''}<meta name="theme-color" content="#05040c">
 <meta property="og:type" content="${type}">
 <meta property="og:site_name" content="Tri-D Chess">
@@ -43,7 +45,7 @@ ${noindex ? '<meta name="robots" content="noindex">\n' : ''}<meta name="theme-co
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:image" content="${site}${image}">
 <meta property="og:image:alt" content="${esc(imageAlt)}">
-<meta property="og:locale" content="en_US">
+<meta property="og:locale" content="${locale}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(description)}">
@@ -86,6 +88,7 @@ ${body}
       <a href="/learn/how-to-play-3d-chess/">How to play 3D chess</a>
       <a href="/faq/">FAQ</a>
       <a href="/about/">About &amp; privacy</a>
+      <a href="/pt/" hreflang="pt" lang="pt">Xadrez 3D em português</a>
       <a href="https://github.com/nicolorisitano82/tri-d-chess" rel="noopener">Source code on GitHub</a>
     </nav>
   </div>

@@ -96,8 +96,9 @@ const GAMES = [
 ];
 const imgOf = (name) => existsSync(join(root, 'website/assets', name + '.webp')) ? name : 'board';
 write('/', P({
-  path: '/', title: 'Tri-D Chess — play free 3D chess online in your browser',
-  description: 'Play 3D chess online for free: seven levels, movable attack boards, Meder rules. Plus chess, xiangqi, shogi, hnefatafl and draughts, a computer and online play. No sign-up.',
+  path: '/', title: '3D Chess Online — Play Free in Your Browser · Tri-D Chess',
+  description: 'Play 3D chess online for free, no download: Tri-D chess on seven levels with Meder rules, against the computer or a friend. Plus chess, shogi and draughts.',
+  alternates: [['en', '/'], ['pt', '/pt/'], ['x-default', '/']],
   jsonld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Tri-D Chess', url: SITE + '/', inLanguage: 'en' }, APP_LD],
   body: `<div class="wrap hero">
   <div>
@@ -115,6 +116,15 @@ write('/', P({
     <figcaption>A game in progress: move log, statistics and attack boards at the four corners.</figcaption>
   </figure>
 </div>
+
+<section aria-labelledby="what-h">
+  <div class="wrap prose" style="max-width:860px">
+    <span class="bar" style="background:var(--sky)">Free 3D chess game</span>
+    <h2 id="what-h">What is 3D chess, and how do you play it online?</h2>
+    <p><b>3D chess</b> is chess played on several boards stacked in space. The best-known version is <b>Tri-D chess</b> (also written <i>3dchess</i> or tri-dimensional chess): three fixed 4×4 boards and four small attack boards that move during the game, for the same 64 squares and 32 pieces as normal chess. Pieces move as in classic chess, seen from above, and choose the level they land on.</p>
+    <p>On Tri-D Chess you can <b>play 3D chess online for free</b>, straight in your browser on a computer, tablet or phone: against the computer at five levels, with a friend on the same screen, or online with a link you send. There is nothing to download and no account to create, and an interactive tutorial teaches the moves in a few minutes.</p>
+  </div>
+</section>
 
 <section aria-labelledby="games-h">
   <div class="wrap">
@@ -194,6 +204,67 @@ ${GAMES.map((g) => `      <div class="card game-card" style="--accent:${g.accent
 </section>`,
 }), 1.0);
 
+// --- Portuguese landing page (Brazil is the first country in Search Console) ------------------
+write('/pt/', P({
+  path: '/pt/', lang: 'pt-BR', locale: 'pt_BR', alternates: [['en', '/'], ['pt', '/pt/'], ['x-default', '/']],
+  title: 'Xadrez 3D online grátis: jogue no navegador',
+  description: 'Jogue xadrez 3D online grátis, sem download e sem cadastro: o xadrez tridimensional em sete níveis com as regras de Meder, contra o computador ou um amigo.',
+  jsonld: [{ ...APP_LD, inLanguage: ['pt', 'en', 'it'], description: 'Xadrez 3D (tridimensional) grátis no navegador, com as regras de torneio de Meder, mais xadrez clássico, xiangqi, shogi, damas e outros jogos: contra o computador ou um amigo online.' }],
+  body: `<div class="wrap hero">
+  <div>
+    <span class="eyebrow">Xadrez em sete níveis</span>
+    <h1>Jogue <em>xadrez 3D</em> online, grátis, no navegador.</h1>
+    <p class="lede">Três tabuleiros fixos, quatro tabuleiros de ataque que se movem com as peças e as regras de torneio de Jens Meder. Jogue contra o computador, desafie um amigo online ou aprenda passo a passo com o tutorial interativo. Sem download e sem conta.</p>
+    <div class="cta">
+      <a class="btn orange" href="/play/">Jogar agora</a>
+      <a class="btn peach" href="/play/?tutorial">Abrir o tutorial</a>
+      <a class="btn lilac" href="/rules/3d-chess/">Regras (em inglês)</a>
+    </div>
+  </div>
+  <figure class="shot">
+    <img src="/assets/board.webp" width="1600" height="964" alt="O tabuleiro de xadrez 3D no meio de uma partida: três níveis principais e os tabuleiros de ataque" fetchpriority="high">
+    <figcaption>Uma partida de xadrez 3D em andamento.</figcaption>
+  </figure>
+</div>
+
+<section aria-labelledby="pt-what">
+  <div class="wrap prose" style="max-width:860px">
+    <span class="bar" style="background:var(--sky)">Xadrez tridimensional</span>
+    <h2 id="pt-what">O que é o xadrez 3D?</h2>
+    <p>O <b>xadrez 3D</b> (ou xadrez tridimensional, <i>Tri-D chess</i>) é jogado em vários tabuleiros empilhados no espaço: três tabuleiros fixos de 4×4 e quatro pequenos tabuleiros de ataque que podem se mover durante a partida. No total são as mesmas 64 casas e as mesmas 32 peças do xadrez normal.</p>
+    <ul class="ticks" style="grid-template-columns:1fr">
+      <li>As peças se movem como no xadrez clássico, vistas de cima, e escolhem o nível onde param.</li>
+      <li>Uma peça bloqueia a coluna e a fileira em todos os níveis; o cavalo salta.</li>
+      <li>Mover um tabuleiro de ataque conta como um lance inteiro.</li>
+      <li>Roque, en passant entre níveis e promoção na última fileira de cada coluna.</li>
+      <li>Empate por afogamento, tripla repetição, material insuficiente e regra dos 50 lances.</li>
+    </ul>
+  </div>
+</section>
+
+<section aria-labelledby="pt-games">
+  <div class="wrap">
+    <span class="bar" style="background:var(--orange)">Sete jogos</span>
+    <h2 id="pt-games">Também xadrez clássico, xiangqi, shogi e damas</h2>
+    <div class="grid">
+      <div class="card" style="--accent:var(--sky)"><h3>Xadrez clássico</h3><p>As regras da FIDE num tabuleiro de nogueira e bordo, numa sala medieval iluminada por tochas.</p><a class="more" href="/play/?game=chess">Jogar xadrez online →</a></div>
+      <div class="card" style="--accent:var(--red)"><h3>Xadrez chinês e japonês</h3><p>Xiangqi, com o rio e os palácios, e shogi, em que as peças capturadas voltam ao jogo.</p><a class="more" href="/play/?game=shogi">Jogar shogi →</a></div>
+      <div class="card" style="--accent:var(--lilac)"><h3>Damas</h3><p>Cinco variantes, incluindo as <b>damas brasileiras</b> (regras internacionais no tabuleiro 8×8), além de damas chinesas e hnefatafl.</p><a class="more" href="/play/?game=dama-br">Jogar damas brasileiras →</a></div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="pt-how">
+  <div class="wrap prose" style="max-width:860px">
+    <span class="bar" style="background:var(--peach)">Como jogar</span>
+    <h2 id="pt-how">Contra o computador ou um amigo</h2>
+    <p>O computador tem cinco níveis, de iniciante a mestre, e três estilos de jogo. Para jogar com um amigo, crie uma sala e envie o link pelo WhatsApp ou Telegram: a partida acontece diretamente entre os dois navegadores, com chat e relógio opcional. No celular, “Adicionar à tela inicial” instala o jogo como um app que funciona também offline.</p>
+    <p class="note">O jogo está disponível em inglês e italiano; este site está em inglês.</p>
+    ${playBox('Pronto para uma partida de xadrez 3D?', '/play/', 'Jogar agora')}
+  </div>
+</section>`,
+}), 0.8);
+
 // --- rules ----------------------------------------------------------------------------------
 const EN = RULES.en;
 write('/rules/', P({
@@ -240,20 +311,44 @@ ${related([['How to play 3D chess', '/learn/how-to-play-3d-chess/'], ['Classic c
   }), 0.9);
 }
 
+// classic chess: the short version first (what people search for), then the full rules and a FAQ
+const CHESS_BASICS = `<ol>
+<li><b>The board</b> has 64 squares; each player has a light square in the right-hand corner. The queen starts on her own colour.</li>
+<li><b>White moves first</b>, then the players take turns, one move each. You cannot pass.</li>
+<li><b>The king</b> moves one square in any direction.</li>
+<li><b>The queen</b> moves any distance in a straight line or diagonally; <b>the rook</b> in a straight line; <b>the bishop</b> diagonally.</li>
+<li><b>The knight</b> moves in an L (two squares and one to the side) and is the only piece that jumps over others.</li>
+<li><b>The pawn</b> moves one square forward (two on its first move) and captures one square diagonally forward.</li>
+<li><b>You capture</b> by moving onto an enemy piece’s square; the captured piece leaves the board.</li>
+<li><b>Special moves</b>: castling (king and rook together), en passant (a pawn capturing a pawn that has just moved two squares) and promotion (a pawn on the last rank becomes a queen, rook, bishop or knight).</li>
+<li><b>Check</b>: when your king is attacked you must get out of check at once. You may never make a move that leaves your king in check.</li>
+<li><b>Checkmate wins</b>: the king is in check and nothing can save it. A game is drawn by stalemate (no legal move but not in check), agreement, threefold repetition, the 50-move rule or not enough material to mate.</li>
+</ol>`;
+const CHESS_FAQ = [
+  ['What are the basic rules of chess?', 'Each side has a king, a queen, two rooks, two bishops, two knights and eight pawns. White moves first and the players alternate. Each piece has its own way of moving, you capture by landing on an enemy piece, and you win by checkmating the opposing king: attacking it so that it cannot escape.'],
+  ['Who moves first in chess?', 'White always moves first. In a series of games the players usually swap colours.'],
+  ['What is the threefold repetition rule?', 'If the same position occurs three times, with the same player to move and the same possible moves, the game can be claimed as a draw. The app declares it automatically.'],
+  ['What is the 3-check rule?', 'Three-check is a chess variant, not a rule of standard chess: there, a player also wins by giving check three times. In normal chess you may give check as often as you like; only checkmate wins.'],
+  ['What is the 50-move rule?', 'If fifty moves by each player go by without any capture or pawn move, the game is drawn.'],
+  ['Can a pawn move backwards?', 'No. Pawns only move forward, and they capture diagonally forward. When a pawn reaches the last rank it must be promoted.'],
+];
+
 // classic chess
 {
   const secs = sections(EN.chess);
   write('/rules/chess/', P({
-    path: '/rules/chess/', title: 'Chess rules for beginners (FIDE laws in short)',
-    description: 'Chess rules explained simply: how each piece moves, castling, en passant, promotion, check, checkmate and draws. Then play the computer for free.',
+    path: '/rules/chess/', title: 'Chess Rules for Beginners: the Basic Rules in 10 Points',
+    description: 'The basic rules of chess, simple and complete: 10 rules for beginners, how each piece moves, castling, en passant, promotion, check, checkmate, draws.',
     crumbs: [['Rules', '/rules/'], ['Chess', '/rules/chess/']], type: 'article', image: '/assets/chess.jpg',
     imageAlt: 'A classic chessboard in a torch-lit medieval hall',
-    jsonld: [{ '@context': 'https://schema.org', '@type': 'Article', headline: 'Chess rules for beginners', inLanguage: 'en', about: 'Chess',
-      mainEntityOfPage: `${SITE}/rules/chess/`, image: `${SITE}/assets/chess.jpg`, dateModified: today, author: { '@type': 'Organization', name: 'Tri-D Chess', url: SITE + '/' } }],
+    jsonld: [{ '@context': 'https://schema.org', '@type': 'Article', headline: 'Chess rules for beginners: the basic rules in 10 points', inLanguage: 'en', about: 'Chess',
+      mainEntityOfPage: `${SITE}/rules/chess/`, image: `${SITE}/assets/chess.jpg`, dateModified: today, author: { '@type': 'Organization', name: 'Tri-D Chess', url: SITE + '/' } },
+      { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: CHESS_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }],
     body: article({
-      head: `<h1>Chess rules</h1>
-<p class="lede">Classic chess follows the <b>FIDE Laws of Chess</b>. Here is everything you need to play your first game, with each piece’s moves, the special moves and how a game ends. Then try it against the computer at level 1.</p>`,
-      secs,
+      head: `<h1>Chess rules for beginners</h1>
+<p class="lede">Classic chess follows the <b>FIDE Laws of Chess</b>. Start with the ten basic rules below — enough to play your first game — then read each piece’s moves, the special moves and how a game ends in detail. Then try it against the computer at level 1.</p>`,
+      secs: [{ id: 'basic-rules', title: 'The basic rules of chess in 10 points', html: CHESS_BASICS }, ...secs,
+        { id: 'questions', title: 'Common questions', html: CHESS_FAQ.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('\n') }],
       after: `${playBox('Play classic chess against the computer (five levels) or a friend online, with legal moves highlighted.', '/play/?game=chess', 'Play chess')}
 ${related([['3D chess rules', '/rules/3d-chess/'], ['Draughts rules', '/rules/draughts/'], ['FAQ', '/faq/']])}`,
     }),
