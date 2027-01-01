@@ -6445,7 +6445,7 @@ function parseAnnouncement(ev, t = now()) {
   if (!c || c.v !== 1 || typeof c.code !== 'string' || !/^[A-Z2-9]{8}$/.test(c.code) || d !== D_PREFIX + c.code) return null;
   if (!['white', 'black'].includes(c.hostColor) || !['open', 'closed'].includes(c.status)) return null;
   return {
-    key: d, code: c.code, kind: /^(trid|chess|dama-(it|int|en|ru|br))$/.test(c.kind) ? c.kind : 'trid', hostColor: c.hostColor, lang: c.lang === 'en' ? 'en' : 'it',
+    key: d, code: c.code, kind: /^(trid|chess|xiangqi|cinese|shogi|tafl|dama-(it|int|en|ru|br))$/.test(c.kind) ? c.kind : 'trid', hostColor: c.hostColor, lang: c.lang === 'en' ? 'en' : 'it',
     name: cleanName(c.name), status: c.status, live: c.status === 'closed' && c.live === true, pubkey: ev.pubkey, createdAt: ev.created_at, expires: exp,
     since: Number.isInteger(c.since) && c.since <= ev.created_at && c.since > ev.created_at - 86400 ? c.since : ev.created_at,
   };
