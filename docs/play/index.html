@@ -75,7 +75,8 @@
     select { background: #1a1428; color: var(--text); border: 1px solid #443a5a; border-radius: 6px; padding: 4px 6px; }
     button { border: 0; border-radius: 14px; padding: 7px 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; color: #000; }
     button.orange { background: var(--orange); } button.blue { background: var(--blue); } button.lilac { background: var(--lilac); } button.red { background: var(--red); } button.peach { background: var(--peach); } button.sky { background: var(--sky); } button.sand { background: var(--sand); }
-    button:hover { filter: brightness(1.15); }
+    button:hover, a.golink:hover { filter: brightness(1.15); }
+    a.golink { border-radius: 14px; padding: 7px 14px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; color: #000; background: var(--sky); }
     /* accessibility: keyboard moves, focus, high contrast */
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
     :focus-visible { outline: 3px solid #ffd400; outline-offset: 2px; }
@@ -205,6 +206,7 @@
     .modalhead .relaycount { margin-left: auto; }
     #lobbyClose { background: #1a1428; color: var(--text); padding: 2px 10px; font-size: 18px; border-radius: 10px; }
     #lobbySearch { width: 100%; background: #1a1428; color: var(--text); border: 1px solid #443a5a; border-radius: 8px; padding: 8px 10px; font-size: 14px; }
+    .lobbytools { display: flex; gap: 8px; } #lobbyKind { max-width: 46%; } #lobbyKind:disabled { opacity: .5; }
     #lobbySearch:focus { outline: none; border-color: var(--orange); }
     #lobbyList { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; min-height: 120px; padding-right: 2px; }
     .lobbyitem { position: relative; padding-right: 92px !important; }
@@ -403,6 +405,7 @@
         <button class="lilac" id="btnStats" data-i18n="ui.stats">Statistiche</button>
         <button class="peach" id="btnMore" style="background:var(--peach)" data-i18n="ui.options">Opzioni</button>
         <button class="peach" id="btnRules" type="button" style="background:var(--peach)" aria-haspopup="dialog" data-i18n="ui.rules">Regole</button>
+        <a class="golink" id="toConfini" href="../confini/" data-i18n="ui.confini">Gioca a Confini</a>
         <button class="blue" id="btnReplay" type="button" hidden data-i18n="replay.btn">Rivedi partita</button>
         <button class="peach" id="btnInstall" type="button" hidden style="background:var(--peach)" data-i18n="pwa.install">Installa app</button>
       </div>
@@ -525,7 +528,10 @@
         <span id="lobbyModalRelays" class="relaycount"></span>
         <button id="lobbyClose" type="button" data-i18n-aria="ui.close" data-i18n-title="ui.close">×</button>
       </div>
+      <div class="lobbytools">
+      <select id="lobbyKind" data-i18n-aria="ui.game"><option value="" data-i18n="lobby.anyGame">Tutti i giochi</option></select>
       <input id="lobbySearch" type="search" autocomplete="off" spellcheck="false" data-i18n-placeholder="lobby.search" data-i18n-aria="lobby.search" placeholder="Cerca per nome, codice, lingua…">
+      </div>
       <div id="lobbyList" aria-live="polite"></div>
     </div>
   </div>
@@ -4486,6 +4492,7 @@ const STRINGS = {
     'status.computer': 'Il computer pensa ({c})…', 'status.remote': "Mossa dell'avversario in rete ({c})…",
     'status.ai': "In attesa dell'AI ({c})…", 'status.you': 'Tocca a te ({c}) · {n} mosse', 'status.you1': 'Tocca a te ({c}) · 1 mossa',
 
+    'ui.confini': 'Gioca a Confini', 'lobby.anyGame': 'Tutti i giochi',
     'ui.rules': 'Regole', 'ui.undo': 'Annulla', 'ui.undoTip': 'Annulla la tua ultima mossa (e la risposta del computer)', 'ui.hint': 'Suggerisci', 'ui.hintTip': 'Il computer suggerisce una mossa', 'ui.thinking': 'Penso…', 'hint.move': 'Suggerimento: {m}', 'hint.none': 'Nessun suggerimento disponibile', 'ui.pieces': 'Pezzi', 'ui.setW': 'Pezzi del Bianco', 'ui.setB': 'Pezzi del Nero', 'set.federation': 'Federazione', 'set.klingon': 'Klingon', 'set.borg': 'Borg', 'set.romulan': 'Romulani',
     'ui.game': 'Gioco', 'game.trid': 'Scacchi 3D (Tri-D)', 'game.chess': 'Scacchi classici', 'game.xiangqi': 'Scacchi cinesi (Xiangqi)', 'game.cinese': 'Dama cinese',
     'game.dama-it': 'Dama italiana', 'game.dama-int': 'Dama internazionale (10×10)', 'game.dama-en': 'Dama inglese (Checkers)', 'game.dama-ru': 'Dama russa', 'game.dama-br': 'Dama brasiliana',
@@ -4585,6 +4592,7 @@ const STRINGS = {
     'status.computer': 'Computer thinking ({c})…', 'status.remote': 'Waiting for the online opponent ({c})…',
     'status.ai': 'Waiting for the AI ({c})…', 'status.you': 'Your move ({c}) · {n} moves', 'status.you1': 'Your move ({c}) · 1 move',
 
+    'ui.confini': 'Play Confini', 'lobby.anyGame': 'All games',
     'ui.rules': 'Rules', 'ui.undo': 'Undo', 'ui.undoTip': 'Take back your last move (and the computer\'s reply)', 'ui.hint': 'Hint', 'ui.hintTip': 'The computer suggests a move', 'ui.thinking': 'Thinking…', 'hint.move': 'Hint: {m}', 'hint.none': 'No hint available', 'ui.pieces': 'Pieces', 'ui.setW': 'White pieces', 'ui.setB': 'Black pieces', 'set.federation': 'Federation', 'set.klingon': 'Klingon', 'set.borg': 'Borg', 'set.romulan': 'Romulan',
     'ui.game': 'Game', 'game.trid': '3D chess (Tri-D)', 'game.chess': 'Classic chess', 'game.xiangqi': 'Chinese chess (Xiangqi)', 'game.cinese': 'Chinese checkers',
     'game.dama-it': 'Italian draughts', 'game.dama-int': 'International draughts (10×10)', 'game.dama-en': 'English draughts (checkers)', 'game.dama-ru': 'Russian draughts', 'game.dama-br': 'Brazilian draughts',
@@ -4654,6 +4662,9 @@ const STRINGS = {
   },
 };
 
+// Another page of the app (confini/) adds its own strings, or replaces some of these.
+function addStrings(more) { for (const l of LANGS) Object.assign(STRINGS[l], more[l]); }
+
 const LANGS = ['it', 'en'];
 const KEY = 'tridchess.lang';
 const listeners = [];
@@ -4712,7 +4723,7 @@ const onLangChange = (f) => listeners.push(f);
 // Lookup tables that read the current language on every access, e.g. NAMES.white.
 const table = (prefix) => new Proxy({}, { get: (_, k) => (typeof k === 'string' ? t(`${prefix}.${k}`) : undefined) });
 
-return { LANGS, getLang, setSideNames, setRedWhite, t, applyStatic, setLang, onLangChange, table };
+return { addStrings, LANGS, getLang, setSideNames, setRedWhite, t, applyStatic, setLang, onLangChange, table };
 })();
 
 
@@ -6218,17 +6229,21 @@ function createChat({ t, send, onLangChange, themName = () => '' }) {
   const badge = $('chatBadge');
   const out = { msg: new RateWindow(LIMITS.messagesPerMinute), react: new RateWindow(LIMITS.reactionsPerMinute, LIMITS.reactionGapMs) };
   // incoming limits get a little slack for clock/latency jitter
-  const inn = { msg: new RateWindow(LIMITS.messagesPerMinute + 2), react: new RateWindow(LIMITS.reactionsPerMinute + 2, LIMITS.reactionGapMs / 2) };
+  const inn = new Map(); // one pair of windows for each sender
+  const windowsOf = (id) => {
+    if (!inn.has(id)) inn.set(id, { msg: new RateWindow(LIMITS.messagesPerMinute + 2), react: new RateWindow(LIMITS.reactionsPerMinute + 2, LIMITS.reactionGapMs / 2) });
+    return inn.get(id);
+  };
   let unread = 0;
   let open = false;
 
   // --- rendering -------------------------------------------------------------------------
-  function addLine(kind, text) {
+  function addLine(kind, text, name = themName()) {
     const row = document.createElement('div');
     row.className = `cl ${kind}`;
     const who = document.createElement('span');
     who.className = 'who';
-    who.textContent = kind === 'me' ? t('chat.me') : kind === 'them' ? (themName() || t('chat.them')) : '';
+    who.textContent = kind === 'me' ? t('chat.me') : kind === 'them' ? (name || t('chat.them')) : '';
     const body = document.createElement('span');
     body.className = 'txt';
     body.textContent = text;
@@ -6262,7 +6277,7 @@ function createChat({ t, send, onLangChange, themName = () => '' }) {
   setInterval(updateMeta, 500);
 
   // Reaction animation: a big emoji rising from the bottom with a burst of small copies.
-  function playReaction(id, mine) {
+  function playReaction(id, mine, name = themName()) {
     const glyph = REACTIONS[id];
     if (!glyph) return;
     const layer = $('reactLayer');
@@ -6274,7 +6289,7 @@ function createChat({ t, send, onLangChange, themName = () => '' }) {
     el.textContent = glyph;
     const tag = document.createElement('span');
     tag.className = 'react-tag';
-    tag.textContent = mine ? t('chat.me') : (themName() || t('chat.them'));
+    tag.textContent = mine ? t('chat.me') : (name || t('chat.them'));
     el.append(tag);
     layer.append(el);
     for (let i = 0; i < 8; i++) {
@@ -6358,18 +6373,21 @@ function createChat({ t, send, onLangChange, themName = () => '' }) {
       if (!on) { setOpen(false); }
     },
     system(text) { addLine('sys', text); },
-    clear() { log.textContent = ''; unread = 0; badge.hidden = true; },
-    // incoming data from the opponent (already checked to come from the connected peer)
-    receive(data) {
+    clear() { log.textContent = ''; unread = 0; badge.hidden = true; inn.clear(); },
+    // incoming data from a player (already checked to come from a connected peer); with more than
+    // two players `from` says who: { id, name }. Returns whether the message was shown.
+    receive(data, from = {}) {
+      const win = windowsOf(from.id ?? 'peer');
       if (data.t === 'chat') {
-        if (typeof data.text !== 'string' || !inn.msg.take()) return;
+        if (typeof data.text !== 'string' || !win.msg.take()) return false;
         const text = cleanText(data.text);
-        if (!text || countEmoji(text) > LIMITS.emojiPerMessage) return;
-        addLine('them', text);
+        if (!text || countEmoji(text) > LIMITS.emojiPerMessage) return false;
+        addLine('them', text, from.name);
       } else if (data.t === 'react') {
-        if (!REACTIONS[data.r] || !inn.react.take()) return;
-        playReaction(data.r, false);
+        if (!REACTIONS[data.r] || !win.react.take()) return false;
+        playReaction(data.r, false, from.name);
       }
+      return true;
     },
   };
 }
@@ -6391,6 +6409,9 @@ const { createLobby } = (() => {
 // - Each session signs with a throwaway key (no persistent identity).
 // - Readers verify id + Schnorr signature, schema, freshness and expiry, keep at most
 //   MAX_ROOMS_PER_KEY open rooms per key and MAX_ROOMS overall, and never render HTML.
+//
+// Other games reuse this module with their own tag, prefix, client name and `readInfo` (which turns
+// the announcement's JSON into the room's own fields, or null to refuse it): see confini/net.js.
 //
 // No DOM here: the UI lives in net.js. Dependencies are injected (schnorr from @noble/secp256k1).
 
@@ -6431,33 +6452,43 @@ async function verifyEvent(schnorr, ev) {
 
 const tagOf = (ev, name) => (Array.isArray(ev.tags) ? ev.tags.find((t) => Array.isArray(t) && t[0] === name)?.[1] : undefined);
 
+// The chess rooms' own fields (the kinds are those of src/games.js).
+const CHESS_KINDS = /^(trid|chess|xiangqi|cinese|shogi|tafl|dama-(it|int|en|ru|br))$/;
+function readChessInfo(c) {
+  if (!['white', 'black'].includes(c.hostColor)) return null;
+  return { kind: CHESS_KINDS.test(c.kind) ? c.kind : 'trid', hostColor: c.hostColor };
+}
+const CHESS_LOBBY = { tag: LOBBY_TAG, prefix: D_PREFIX, client: 'tri-d-chess', readInfo: readChessInfo };
+
 // Parse and sanity-check an announcement (signature checked separately). Returns a room or null.
-function parseAnnouncement(ev, t = now()) {
+function parseAnnouncement(ev, t = now(), { tag, prefix, readInfo } = CHESS_LOBBY) {
   if (ev.kind !== KIND || typeof ev.content !== 'string' || ev.content.length > MAX_CONTENT) return null;
-  if (tagOf(ev, 't') !== LOBBY_TAG) return null;
+  if (tagOf(ev, 't') !== tag) return null;
   const d = tagOf(ev, 'd');
-  if (typeof d !== 'string' || !d.startsWith(D_PREFIX)) return null;
+  if (typeof d !== 'string' || !d.startsWith(prefix)) return null;
   const exp = Number(tagOf(ev, 'expiration'));
   if (!Number.isFinite(exp) || exp <= t || exp > t + TTL_S + 120) return null;
   if (typeof ev.created_at !== 'number' || ev.created_at > t + 60 || ev.created_at < t - TTL_S - 120) return null;
   let c;
   try { c = JSON.parse(ev.content); } catch { return null; }
-  if (!c || c.v !== 1 || typeof c.code !== 'string' || !/^[A-Z2-9]{8}$/.test(c.code) || d !== D_PREFIX + c.code) return null;
-  if (!['white', 'black'].includes(c.hostColor) || !['open', 'closed'].includes(c.status)) return null;
+  if (!c || c.v !== 1 || typeof c.code !== 'string' || !/^[A-Z2-9]{8}$/.test(c.code) || d !== prefix + c.code) return null;
+  if (!['open', 'closed'].includes(c.status)) return null;
+  const info = readInfo(c);
+  if (!info) return null;
   return {
-    key: d, code: c.code, kind: /^(trid|chess|dama-(it|int|en|ru|br))$/.test(c.kind) ? c.kind : 'trid', hostColor: c.hostColor, lang: c.lang === 'en' ? 'en' : 'it',
+    ...info, key: d, code: c.code, lang: c.lang === 'en' ? 'en' : 'it',
     name: cleanName(c.name), status: c.status, live: c.status === 'closed' && c.live === true, pubkey: ev.pubkey, createdAt: ev.created_at, expires: exp,
     since: Number.isInteger(c.since) && c.since <= ev.created_at && c.since > ev.created_at - 86400 ? c.since : ev.created_at,
   };
 }
 
-function createLobby({ schnorr, relays = LOBBY_RELAYS, onRooms = () => {}, onStatus = () => {} }) {
+function createLobby({ schnorr, relays = LOBBY_RELAYS, onRooms = () => {}, onStatus = () => {}, lobby = CHESS_LOBBY }) {
   const secretKey = schnorr.utils?.randomSecretKey ? schnorr.utils.randomSecretKey() : crypto.getRandomValues(new Uint8Array(32));
   const myPubkey = hex(schnorr.getPublicKey(secretKey));
   const sockets = new Map();   // url -> { ws, retry, timer }
   const rooms = new Map();     // d -> room (latest per room)
   let wanted = 0;              // reference count: listening and/or hosting
-  let hosting = null;          // { code, hostColor, lang, name, timer }
+  let hosting = null;          // { code, lang, name, live, info (the game's own fields), timer }
   let sweepTimer = null;
   const subId = 'lobby-' + Math.random().toString(36).slice(2, 10);
   const hidden = new Map(); // code -> until (ms)
@@ -6474,7 +6505,7 @@ function createLobby({ schnorr, relays = LOBBY_RELAYS, onRooms = () => {}, onSta
   const status = () => onStatus({ relays: connected(), total: relays.length });
 
   async function handleEvent(ev) {
-    const room = parseAnnouncement(ev);
+    const room = parseAnnouncement(ev, now(), lobby);
     if (!room) return;
     const prev = rooms.get(room.key);
     // replaceable: keep the newest; on a tie a "closed" wins
@@ -6497,7 +6528,7 @@ function createLobby({ schnorr, relays = LOBBY_RELAYS, onRooms = () => {}, onSta
     entry.ws = ws;
     ws.onopen = () => {
       entry.retry = 2000;
-      ws.send(JSON.stringify(['REQ', subId, { kinds: [KIND], '#t': [LOBBY_TAG], since: now() - TTL_S - 60, limit: 200 }]));
+      ws.send(JSON.stringify(['REQ', subId, { kinds: [KIND], '#t': [lobby.tag], since: now() - TTL_S - 60, limit: 200 }]));
       if (hosting?.last) ws.send(JSON.stringify(['EVENT', hosting.last]));
       status();
     };
@@ -6541,7 +6572,7 @@ function createLobby({ schnorr, relays = LOBBY_RELAYS, onRooms = () => {}, onSta
     lastCreated = t;
     const ev = await signEvent(schnorr, secretKey, {
       kind: KIND,
-      tags: [['d', D_PREFIX + content.code], ['t', LOBBY_TAG], ['expiration', String(t + ttl)], ['client', 'tri-d-chess']],
+      tags: [['d', lobby.prefix + content.code], ['t', lobby.tag], ['expiration', String(t + ttl)], ['client', lobby.client]],
       content: JSON.stringify({ v: 1, ...content }),
       created_at: t,
     });
@@ -6558,19 +6589,19 @@ function createLobby({ schnorr, relays = LOBBY_RELAYS, onRooms = () => {}, onSta
     unlisten() { stop(); },
     // advertise a waiting room until unannounce()
     // live: the game has started and can be watched (re-announcing the same room keeps its "since")
-    async announce({ code, kind = 'trid', hostColor, lang, name, live = false }) {
+    async announce({ code, lang, name, live = false, ...info }) {
       if (hosting && hosting.code === code) { // same room: update it (the sockets are already held)
         clearInterval(hosting.timer);
-        Object.assign(hosting, { kind, hostColor, lang, name: cleanName(name), live });
+        Object.assign(hosting, { info, lang, name: cleanName(name), live });
       } else {
         start(); // synchronously, so the relay sockets stay open across the lobby view switching off
         await this.unannounce();
-        hosting = { code, kind, hostColor, lang, name: cleanName(name), since: now(), live };
+        hosting = { code, info, lang, name: cleanName(name), since: now(), live };
       }
       const h = hosting;
       const send = async () => {
         if (hosting !== h) return;
-        h.last = await publish({ code, kind: h.kind, hostColor: h.hostColor, lang: h.lang, name: h.name, since: h.since, status: h.live ? 'closed' : 'open', ...(h.live ? { live: true } : {}) }, TTL_S);
+        h.last = await publish({ ...h.info, code, lang: h.lang, name: h.name, since: h.since, status: h.live ? 'closed' : 'open', ...(h.live ? { live: true } : {}) }, TTL_S);
       };
       await send();
       hosting.timer = setInterval(send, REFRESH_S * 1000);
@@ -6581,7 +6612,7 @@ function createLobby({ schnorr, relays = LOBBY_RELAYS, onRooms = () => {}, onSta
       hosting = null;
       clearInterval(h.timer);
       // send the close a few times: relays may rate-limit an update right after the previous one
-      const close = () => publish({ code: h.code, kind: h.kind, hostColor: h.hostColor, lang: h.lang, name: h.name, since: h.since, status: 'closed' }, 60).catch(() => {});
+      const close = () => publish({ ...h.info, code: h.code, lang: h.lang, name: h.name, since: h.since, status: 'closed' }, 60).catch(() => {});
       await close();
       setTimeout(close, 2000);
       setTimeout(close, 8000);
@@ -7050,9 +7081,14 @@ function renderLobby() {
   if ($('lobbyModal').hidden) return;
   $('lobbyModalRelays').textContent = relays;
   const box = $('lobbyList');
-  box.textContent = '';
-  const q = $('lobbySearch').value.trim();
-  const shown = lobbyRooms.filter((r) => matches(r, q));
+  renderKinds();
+  const q = $('lobbySearch').value.trim(), kind = $('lobbyKind').value;
+  // rooms waiting for a player first, then the games to watch; the newest on top
+  const shown = lobbyRooms.filter((r) => (!kind || r.kind === kind) && matches(r, q)).sort((a, b) => a.live - b.live || b.since - a.since || (a.code < b.code ? -1 : 1));
+  // rows are kept and updated in place, so the list does not flicker and keeps the focus
+  const codes = new Set(shown.map((r) => r.code));
+  for (const [c, row] of lobbyRows) if (!codes.has(c)) { row.remove(); lobbyRows.delete(c); }
+  box.querySelector('.lobbyempty')?.remove();
   if (!shown.length) {
     const p = document.createElement('div');
     p.className = 'lobbyempty';
@@ -7060,27 +7096,37 @@ function renderLobby() {
     box.append(p);
     return;
   }
-  for (const r of shown) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'lobbyitem';
-    const name = document.createElement('span');
-    name.className = 'ln';
+  shown.forEach((r, i) => {
+    if (!lobbyRows.has(r.code)) lobbyRows.set(r.code, lobbyRow());
+    const b = lobbyRows.get(r.code), [name, meta, codeTag] = b.children;
     name.textContent = r.name || t('lobby.anon');
-    const meta = document.createElement('span');
-    meta.className = 'lm';
-    meta.textContent = r.live
-      ? `${t('game.' + r.kind)} · ${t('lobby.live')} · ${r.lang.toUpperCase()} · ${ago(r.since)}`
-      : `${t('game.' + r.kind)} · ${t('lobby.youPlay', { c: IT[other(r.hostColor)] })} · ${r.lang.toUpperCase()} · ${ago(r.since)}`;
-    if (r.live) b.classList.add('live');
-    const codeTag = document.createElement('code');
-    codeTag.className = 'lc';
+    meta.textContent = `${t('game.' + r.kind)} · ${r.live ? t('lobby.live') : t('lobby.youPlay', { c: IT[other(r.hostColor)] })} · ${r.lang.toUpperCase()} · ${ago(r.since)}`;
+    b.classList.toggle('live', r.live);
     codeTag.textContent = r.code;
-    b.append(name, meta, codeTag);
     b.title = r.live ? t('lobby.watch') : t('lobby.join');
     b.onclick = () => { askNotify(); closeLobby(); $('netCode').value = r.code; join(!!r.live); };
-    box.append(b);
-  }
+    if (box.children[i] !== b) box.insertBefore(b, box.children[i] || null);
+  });
+}
+const lobbyRows = new Map(); // room code -> its button
+function lobbyRow() {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'lobbyitem';
+  for (const [tag, cls] of [['span', 'ln'], ['span', 'lm'], ['code', 'lc']]) { const e = document.createElement(tag); e.className = cls; b.append(e); }
+  return b;
+}
+// the game filter offers only the games that have a room now (and the one already chosen)
+function renderKinds() {
+  const sel = $('lobbyKind'), chosen = sel.value, lang = document.documentElement.lang;
+  const count = (k) => lobbyRooms.filter((r) => r.kind === k).length;
+  const kinds = (T.kinds || []).filter((k) => count(k) || k === chosen), sign = lang + kinds.map((k) => k + count(k)).join();
+  sel.disabled = !kinds.length;
+  if (sel.dataset.sign === sign) return;
+  sel.dataset.sign = sign;
+  while (sel.options.length > 1) sel.remove(1);
+  for (const k of kinds) sel.add(new Option(`${t('game.' + k)} (${count(k)})`, k));
+  sel.value = chosen;
 }
 let lastFocus = null;
 function openLobby() {
@@ -7098,6 +7144,7 @@ $('lobbyOpen').onclick = openLobby;
 $('lobbyClose').onclick = closeLobby;
 $('lobbyModal').addEventListener('click', (e) => { if (e.target === $('lobbyModal')) closeLobby(); });
 $('lobbySearch').addEventListener('input', renderLobby);
+$('lobbyKind').addEventListener('change', renderLobby);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('lobbyModal').hidden) { e.stopPropagation(); closeLobby(); } }, true);
 const lobby = createLobby({
   schnorr,

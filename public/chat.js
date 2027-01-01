@@ -53,17 +53,21 @@ export function createChat({ t, send, onLangChange, themName = () => '' }) {
   const badge = $('chatBadge');
   const out = { msg: new RateWindow(LIMITS.messagesPerMinute), react: new RateWindow(LIMITS.reactionsPerMinute, LIMITS.reactionGapMs) };
   // incoming limits get a little slack for clock/latency jitter
-  const inn = { msg: new RateWindow(LIMITS.messagesPerMinute + 2), react: new RateWindow(LIMITS.reactionsPerMinute + 2, LIMITS.reactionGapMs / 2) };
+  const inn = new Map(); // one pair of windows for each sender
+  const windowsOf = (id) => {
+    if (!inn.has(id)) inn.set(id, { msg: new RateWindow(LIMITS.messagesPerMinute + 2), react: new RateWindow(LIMITS.reactionsPerMinute + 2, LIMITS.reactionGapMs / 2) });
+    return inn.get(id);
+  };
   let unread = 0;
   let open = false;
 
   // --- rendering -------------------------------------------------------------------------
-  function addLine(kind, text) {
+  function addLine(kind, text, name = themName()) {
     const row = document.createElement('div');
     row.className = `cl ${kind}`;
     const who = document.createElement('span');
     who.className = 'who';
-    who.textContent = kind === 'me' ? t('chat.me') : kind === 'them' ? (themName() || t('chat.them')) : '';
+    who.textContent = kind === 'me' ? t('chat.me') : kind === 'them' ? (name || t('chat.them')) : '';
     const body = document.createElement('span');
     body.className = 'txt';
     body.textContent = text;
@@ -97,7 +101,7 @@ export function createChat({ t, send, onLangChange, themName = () => '' }) {
   setInterval(updateMeta, 500);
 
   // Reaction animation: a big emoji rising from the bottom with a burst of small copies.
-  function playReaction(id, mine) {
+  function playReaction(id, mine, name = themName()) {
     const glyph = REACTIONS[id];
     if (!glyph) return;
     const layer = $('reactLayer');
@@ -109,7 +113,7 @@ export function createChat({ t, send, onLangChange, themName = () => '' }) {
     el.textContent = glyph;
     const tag = document.createElement('span');
     tag.className = 'react-tag';
-    tag.textContent = mine ? t('chat.me') : (themName() || t('chat.them'));
+    tag.textContent = mine ? t('chat.me') : (name || t('chat.them'));
     el.append(tag);
     layer.append(el);
     for (let i = 0; i < 8; i++) {
@@ -193,18 +197,21 @@ export function createChat({ t, send, onLangChange, themName = () => '' }) {
       if (!on) { setOpen(false); }
     },
     system(text) { addLine('sys', text); },
-    clear() { log.textContent = ''; unread = 0; badge.hidden = true; },
-    // incoming data from the opponent (already checked to come from the connected peer)
-    receive(data) {
+    clear() { log.textContent = ''; unread = 0; badge.hidden = true; inn.clear(); },
+    // incoming data from a player (already checked to come from a connected peer); with more than
+    // two players `from` says who: { id, name }. Returns whether the message was shown.
+    receive(data, from = {}) {
+      const win = windowsOf(from.id ?? 'peer');
       if (data.t === 'chat') {
-        if (typeof data.text !== 'string' || !inn.msg.take()) return;
+        if (typeof data.text !== 'string' || !win.msg.take()) return false;
         const text = cleanText(data.text);
-        if (!text || countEmoji(text) > LIMITS.emojiPerMessage) return;
-        addLine('them', text);
+        if (!text || countEmoji(text) > LIMITS.emojiPerMessage) return false;
+        addLine('them', text, from.name);
       } else if (data.t === 'react') {
-        if (!REACTIONS[data.r] || !inn.react.take()) return;
-        playReaction(data.r, false);
+        if (!REACTIONS[data.r] || !win.react.take()) return false;
+        playReaction(data.r, false, from.name);
       }
+      return true;
     },
   };
 }

@@ -480,9 +480,14 @@ function renderLobby() {
   if ($('lobbyModal').hidden) return;
   $('lobbyModalRelays').textContent = relays;
   const box = $('lobbyList');
-  box.textContent = '';
-  const q = $('lobbySearch').value.trim();
-  const shown = lobbyRooms.filter((r) => matches(r, q));
+  renderKinds();
+  const q = $('lobbySearch').value.trim(), kind = $('lobbyKind').value;
+  // rooms waiting for a player first, then the games to watch; the newest on top
+  const shown = lobbyRooms.filter((r) => (!kind || r.kind === kind) && matches(r, q)).sort((a, b) => a.live - b.live || b.since - a.since || (a.code < b.code ? -1 : 1));
+  // rows are kept and updated in place, so the list does not flicker and keeps the focus
+  const codes = new Set(shown.map((r) => r.code));
+  for (const [c, row] of lobbyRows) if (!codes.has(c)) { row.remove(); lobbyRows.delete(c); }
+  box.querySelector('.lobbyempty')?.remove();
   if (!shown.length) {
     const p = document.createElement('div');
     p.className = 'lobbyempty';
@@ -490,27 +495,37 @@ function renderLobby() {
     box.append(p);
     return;
   }
-  for (const r of shown) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'lobbyitem';
-    const name = document.createElement('span');
-    name.className = 'ln';
+  shown.forEach((r, i) => {
+    if (!lobbyRows.has(r.code)) lobbyRows.set(r.code, lobbyRow());
+    const b = lobbyRows.get(r.code), [name, meta, codeTag] = b.children;
     name.textContent = r.name || t('lobby.anon');
-    const meta = document.createElement('span');
-    meta.className = 'lm';
-    meta.textContent = r.live
-      ? `${t('game.' + r.kind)} · ${t('lobby.live')} · ${r.lang.toUpperCase()} · ${ago(r.since)}`
-      : `${t('game.' + r.kind)} · ${t('lobby.youPlay', { c: IT[other(r.hostColor)] })} · ${r.lang.toUpperCase()} · ${ago(r.since)}`;
-    if (r.live) b.classList.add('live');
-    const codeTag = document.createElement('code');
-    codeTag.className = 'lc';
+    meta.textContent = `${t('game.' + r.kind)} · ${r.live ? t('lobby.live') : t('lobby.youPlay', { c: IT[other(r.hostColor)] })} · ${r.lang.toUpperCase()} · ${ago(r.since)}`;
+    b.classList.toggle('live', r.live);
     codeTag.textContent = r.code;
-    b.append(name, meta, codeTag);
     b.title = r.live ? t('lobby.watch') : t('lobby.join');
     b.onclick = () => { askNotify(); closeLobby(); $('netCode').value = r.code; join(!!r.live); };
-    box.append(b);
-  }
+    if (box.children[i] !== b) box.insertBefore(b, box.children[i] || null);
+  });
+}
+const lobbyRows = new Map(); // room code -> its button
+function lobbyRow() {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'lobbyitem';
+  for (const [tag, cls] of [['span', 'ln'], ['span', 'lm'], ['code', 'lc']]) { const e = document.createElement(tag); e.className = cls; b.append(e); }
+  return b;
+}
+// the game filter offers only the games that have a room now (and the one already chosen)
+function renderKinds() {
+  const sel = $('lobbyKind'), chosen = sel.value, lang = document.documentElement.lang;
+  const count = (k) => lobbyRooms.filter((r) => r.kind === k).length;
+  const kinds = (T.kinds || []).filter((k) => count(k) || k === chosen), sign = lang + kinds.map((k) => k + count(k)).join();
+  sel.disabled = !kinds.length;
+  if (sel.dataset.sign === sign) return;
+  sel.dataset.sign = sign;
+  while (sel.options.length > 1) sel.remove(1);
+  for (const k of kinds) sel.add(new Option(`${t('game.' + k)} (${count(k)})`, k));
+  sel.value = chosen;
 }
 let lastFocus = null;
 function openLobby() {
@@ -528,6 +543,7 @@ $('lobbyOpen').onclick = openLobby;
 $('lobbyClose').onclick = closeLobby;
 $('lobbyModal').addEventListener('click', (e) => { if (e.target === $('lobbyModal')) closeLobby(); });
 $('lobbySearch').addEventListener('input', renderLobby);
+$('lobbyKind').addEventListener('change', renderLobby);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('lobbyModal').hidden) { e.stopPropagation(); closeLobby(); } }, true);
 const lobby = createLobby({
   schnorr,

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Confini</title>
+  <meta name="description" content="World conquest on a new map every game: 2 to 6 players, online with friends or against the computer. Free, in the browser.">
+  <meta name="theme-color" content="#0e2c35">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body class="at-home">
+  <div id="board" role="img" data-i18n-aria="a.map"></div>
+
+  <main id="home">
+    <header class="top">
+      <div class="brand"><h1 id="gameName"></h1><p data-i18n="c.tagline"></p></div>
+      <nav>
+        <button id="nickChip" class="chip" type="button"></button>
+        <button class="quiet" type="button" data-open="rules" data-i18n="ui.rules"></button>
+        <a class="quiet" id="toChess" href="/" data-i18n="home.chess"></a>
+        <button class="quiet lang" type="button" data-i18n-aria="ui.lang"></button>
+      </nav>
+    </header>
+    <div id="resume" class="resume" hidden></div>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tabRooms" aria-controls="roomsPane" data-i18n="home.rooms"></button>
+      <button type="button" role="tab" id="tabNew" aria-controls="newPane" data-i18n="home.new"></button>
+    </div>
+    <div class="cols">
+      <section id="roomsPane" aria-labelledby="roomsH">
+        <div class="panehead"><h2 id="roomsH"><span data-i18n="home.rooms"></span> <span id="roomsCount" class="count"></span></h2><span id="relay" class="relay"></span></div>
+        <div class="roomtools">
+          <input id="roomSearch" type="search" autocomplete="off" spellcheck="false" data-i18n-placeholder="rooms.search" data-i18n-aria="rooms.search">
+          <select id="roomSize" data-i18n-aria="new.size"><option value="" data-i18n="size.any"></option><option value="small" data-i18n="size.small"></option><option value="medium" data-i18n="size.medium"></option><option value="large" data-i18n="size.large"></option><option value="huge" data-i18n="size.huge"></option></select>
+          <div class="seg" id="roomState" role="group"><button type="button" data-v="" aria-pressed="true"><span data-i18n="rooms.all"></span> <b></b></button><button type="button" data-v="open" aria-pressed="false"><span data-i18n="rooms.open"></span> <b></b></button><button type="button" data-v="live" aria-pressed="false"><span data-i18n="rooms.live"></span> <b></b></button></div>
+        </div>
+        <ul id="rooms" aria-live="polite"></ul>
+        <div id="roomsMsg"></div>
+        <form id="codeForm" class="codeform">
+          <button id="quick" class="primary" type="button" data-i18n="rooms.quick"></button>
+          <input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" data-i18n-placeholder="rooms.code" data-i18n-aria="rooms.code">
+          <button type="submit" data-i18n="rooms.join"></button>
+          <button type="button" id="codeWatch" class="quiet" data-i18n="rooms.watch"></button>
+        </form>
+      </section>
+
+      <section id="newPane" aria-labelledby="newH">
+        <div class="panehead"><h2 id="newH" data-i18n="home.new"></h2>
+          <div class="seg" id="where" role="group"><button type="button" data-v="online" aria-pressed="true" data-i18n="home.online"></button><button type="button" data-v="local" aria-pressed="false" data-i18n="home.local"></button></div></div>
+        <div class="newgrid">
+          <figure class="preview"><canvas id="preview"></canvas><button id="reroll" type="button" data-i18n="new.reroll"></button></figure>
+          <div class="fields">
+            <div class="field"><label for="size"><span data-i18n="new.size"></span> <output id="sizeOut" for="size"></output></label>
+              <input id="size" type="range" min="18" max="90" step="1" value="42" list="sizeTicks">
+              <div class="ticks" id="presets"></div><p id="sizeNote" class="note"></p></div>
+            <div class="field"><span class="label" id="plLabel" data-i18n="new.players"></span><div class="seg" id="players" role="group" aria-labelledby="plLabel"></div></div>
+          </div>
+        </div>
+        <div id="seats" class="seats"></div>
+        <p id="neutralNote" class="note" data-i18n="new.neutral"></p>
+        <div class="fields two">
+          <div class="field"><label for="goal" data-i18n="new.goal"></label><select id="goal"><option value="1" data-i18n="new.missions"></option><option value="0" data-i18n="new.domination"></option></select></div>
+          <div class="field"><label for="setup" data-i18n="new.setup"></label><select id="setup"><option value="0" data-i18n="new.byTurn"></option><option value="1" data-i18n="new.auto"></option></select></div>
+          <div class="field online"><label for="clock" data-i18n="new.clock"></label><select id="clock"></select></div>
+        </div>
+        <label class="check online"><input type="checkbox" id="fill" checked> <span data-i18n="new.fill"></span></label>
+        <label class="check online"><input type="checkbox" id="public" checked> <span data-i18n="new.public"></span></label>
+        <button id="go" class="primary big" type="button"></button>
+      </section>
+    </div>
+  </main>
+
+  <main id="wait" hidden>
+    <div class="card">
+      <div class="panehead"><h2 id="waitTitle"></h2><button id="waitLeave" class="quiet" type="button" data-i18n="wait.leave"></button></div>
+      <p id="waitNote" class="note"></p>
+      <div id="waitBody">
+        <figure class="preview"><canvas id="waitMap"></canvas><button id="waitReroll" type="button" data-i18n="new.reroll" hidden></button><figcaption id="waitInfo"></figcaption></figure>
+        <ol id="waitSeats" class="seats"></ol>
+      </div>
+      <div id="invite"><span class="label" data-i18n="wait.invite"></span><div class="links"><button id="shCopy" type="button" data-i18n="wait.copy"></button><button id="shNative" type="button" data-i18n="wait.share" hidden></button><a data-sh="WhatsApp">WhatsApp</a><a data-sh="Telegram">Telegram</a><a data-sh="X">X</a><a data-sh="Threads">Threads</a><a data-sh="Facebook">Facebook</a></div></div>
+      <p id="waitStatus" role="status"></p>
+      <button id="waitStart" class="primary big" type="button" data-i18n="wait.start"></button>
+    </div>
+  </main>
+
+  <div id="game" hidden>
+    <ul id="strip"></ul>
+    <div id="dice" aria-hidden="true"></div>
+    <div id="tools"><button type="button" data-open="mission" id="btnMission" data-i18n="pan.mission"></button><button type="button" data-open="menu" data-i18n="pan.menu"></button></div>
+    <aside id="secret"><div id="secretBody"></div></aside>
+    <div id="legend"></div>
+    <section id="bar" aria-live="off"></section>
+    <div id="replay" hidden><button type="button" id="rpPlay"></button><input type="range" id="rpAt" min="0" value="0"><span id="rpText"></span><button type="button" id="rpClose" data-i18n="rp.close"></button></div>
+    <div id="tip" hidden></div>
+  </div>
+
+  <div id="chat" hidden>
+    <button id="chatToggle" class="chatbar" type="button"><span data-i18n="chat.title"></span><span id="chatBadge" hidden>0</span></button>
+    <div id="chatBody">
+      <div id="chatLog" aria-live="polite"></div>
+      <div class="reacts" id="reacts" data-i18n-aria="chat.reactions"></div>
+      <div class="chatin">
+        <button id="emojiBtn" type="button" data-i18n-title="chat.emoji" data-i18n-aria="chat.emoji">😊</button>
+        <input id="chatInput" maxlength="512" autocomplete="off" data-i18n-placeholder="chat.placeholder" data-i18n-aria="chat.placeholder">
+        <button id="chatSend" class="primary" type="button" data-i18n="chat.send"></button>
+      </div>
+      <div id="emojiPicker" hidden></div>
+      <div class="chatmeta"><span id="chatLimit"></span><span id="chatCount">0/512</span></div>
+    </div>
+  </div>
+  <div id="reactLayer" aria-hidden="true"></div>
+
+  <dialog id="dlg"><div id="dlgBody"></div></dialog>
+  <div id="toast" role="status"></div>
+  <div id="live" class="sr" aria-live="polite"></div>
+
+  <script type="importmap">
+    { "imports": {
+        "three": "/vendor/three/build/three.module.js",
+        "three/addons/": "/vendor/three/examples/jsm/",
+        "@trystero-p2p/core": "/vendor/trystero-core/index.mjs",
+        "@trystero-p2p/nostr": "/vendor/trystero-nostr/index.mjs",
+        "@noble/secp256k1": "/vendor/noble-secp256k1/index.js"
+    } }
+  </script>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

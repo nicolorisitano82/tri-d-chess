@@ -11,6 +11,9 @@
 // - Readers verify id + Schnorr signature, schema, freshness and expiry, keep at most
 //   MAX_ROOMS_PER_KEY open rooms per key and MAX_ROOMS overall, and never render HTML.
 //
+// Other games reuse this module with their own tag, prefix, client name and `readInfo` (which turns
+// the announcement's JSON into the room's own fields, or null to refuse it): see confini/net.js.
+//
 // No DOM here: the UI lives in net.js. Dependencies are injected (schnorr from @noble/secp256k1).
 
 export const LOBBY_TAG = 'tri-d-chess-lobby';
@@ -50,33 +53,43 @@ export async function verifyEvent(schnorr, ev) {
 
 const tagOf = (ev, name) => (Array.isArray(ev.tags) ? ev.tags.find((t) => Array.isArray(t) && t[0] === name)?.[1] : undefined);
 
+// The chess rooms' own fields (the kinds are those of src/games.js).
+const CHESS_KINDS = /^(trid|chess|xiangqi|cinese|shogi|tafl|dama-(it|int|en|ru|br))$/;
+function readChessInfo(c) {
+  if (!['white', 'black'].includes(c.hostColor)) return null;
+  return { kind: CHESS_KINDS.test(c.kind) ? c.kind : 'trid', hostColor: c.hostColor };
+}
+const CHESS_LOBBY = { tag: LOBBY_TAG, prefix: D_PREFIX, client: 'tri-d-chess', readInfo: readChessInfo };
+
 // Parse and sanity-check an announcement (signature checked separately). Returns a room or null.
-export function parseAnnouncement(ev, t = now()) {
+export function parseAnnouncement(ev, t = now(), { tag, prefix, readInfo } = CHESS_LOBBY) {
   if (ev.kind !== KIND || typeof ev.content !== 'string' || ev.content.length > MAX_CONTENT) return null;
-  if (tagOf(ev, 't') !== LOBBY_TAG) return null;
+  if (tagOf(ev, 't') !== tag) return null;
   const d = tagOf(ev, 'd');
-  if (typeof d !== 'string' || !d.startsWith(D_PREFIX)) return null;
+  if (typeof d !== 'string' || !d.startsWith(prefix)) return null;
   const exp = Number(tagOf(ev, 'expiration'));
   if (!Number.isFinite(exp) || exp <= t || exp > t + TTL_S + 120) return null;
   if (typeof ev.created_at !== 'number' || ev.created_at > t + 60 || ev.created_at < t - TTL_S - 120) return null;
   let c;
   try { c = JSON.parse(ev.content); } catch { return null; }
-  if (!c || c.v !== 1 || typeof c.code !== 'string' || !/^[A-Z2-9]{8}$/.test(c.code) || d !== D_PREFIX + c.code) return null;
-  if (!['white', 'black'].includes(c.hostColor) || !['open', 'closed'].includes(c.status)) return null;
+  if (!c || c.v !== 1 || typeof c.code !== 'string' || !/^[A-Z2-9]{8}$/.test(c.code) || d !== prefix + c.code) return null;
+  if (!['open', 'closed'].includes(c.status)) return null;
+  const info = readInfo(c);
+  if (!info) return null;
   return {
-    key: d, code: c.code, kind: /^(trid|chess|dama-(it|int|en|ru|br))$/.test(c.kind) ? c.kind : 'trid', hostColor: c.hostColor, lang: c.lang === 'en' ? 'en' : 'it',
+    ...info, key: d, code: c.code, lang: c.lang === 'en' ? 'en' : 'it',
     name: cleanName(c.name), status: c.status, live: c.status === 'closed' && c.live === true, pubkey: ev.pubkey, createdAt: ev.created_at, expires: exp,
     since: Number.isInteger(c.since) && c.since <= ev.created_at && c.since > ev.created_at - 86400 ? c.since : ev.created_at,
   };
 }
 
-export function createLobby({ schnorr, relays = LOBBY_RELAYS, onRooms = () => {}, onStatus = () => {} }) {
+export function createLobby({ schnorr, relays = LOBBY_RELAYS, onRooms = () => {}, onStatus = () => {}, lobby = CHESS_LOBBY }) {
   const secretKey = schnorr.utils?.randomSecretKey ? schnorr.utils.randomSecretKey() : crypto.getRandomValues(new Uint8Array(32));
   const myPubkey = hex(schnorr.getPublicKey(secretKey));
   const sockets = new Map();   // url -> { ws, retry, timer }
   const rooms = new Map();     // d -> room (latest per room)
   let wanted = 0;              // reference count: listening and/or hosting
-  let hosting = null;          // { code, hostColor, lang, name, timer }
+  let hosting = null;          // { code, lang, name, live, info (the game's own fields), timer }
   let sweepTimer = null;
   const subId = 'lobby-' + Math.random().toString(36).slice(2, 10);
   const hidden = new Map(); // code -> until (ms)
@@ -93,7 +106,7 @@ export function createLobby({ schnorr, relays = LOBBY_RELAYS, onRooms = () => {}
   const status = () => onStatus({ relays: connected(), total: relays.length });
 
   async function handleEvent(ev) {
-    const room = parseAnnouncement(ev);
+    const room = parseAnnouncement(ev, now(), lobby);
     if (!room) return;
     const prev = rooms.get(room.key);
     // replaceable: keep the newest; on a tie a "closed" wins
@@ -116,7 +129,7 @@ export function createLobby({ schnorr, relays = LOBBY_RELAYS, onRooms = () => {}
     entry.ws = ws;
     ws.onopen = () => {
       entry.retry = 2000;
-      ws.send(JSON.stringify(['REQ', subId, { kinds: [KIND], '#t': [LOBBY_TAG], since: now() - TTL_S - 60, limit: 200 }]));
+      ws.send(JSON.stringify(['REQ', subId, { kinds: [KIND], '#t': [lobby.tag], since: now() - TTL_S - 60, limit: 200 }]));
       if (hosting?.last) ws.send(JSON.stringify(['EVENT', hosting.last]));
       status();
     };
@@ -160,7 +173,7 @@ export function createLobby({ schnorr, relays = LOBBY_RELAYS, onRooms = () => {}
     lastCreated = t;
     const ev = await signEvent(schnorr, secretKey, {
       kind: KIND,
-      tags: [['d', D_PREFIX + content.code], ['t', LOBBY_TAG], ['expiration', String(t + ttl)], ['client', 'tri-d-chess']],
+      tags: [['d', lobby.prefix + content.code], ['t', lobby.tag], ['expiration', String(t + ttl)], ['client', lobby.client]],
       content: JSON.stringify({ v: 1, ...content }),
       created_at: t,
     });
@@ -177,19 +190,19 @@ export function createLobby({ schnorr, relays = LOBBY_RELAYS, onRooms = () => {}
     unlisten() { stop(); },
     // advertise a waiting room until unannounce()
     // live: the game has started and can be watched (re-announcing the same room keeps its "since")
-    async announce({ code, kind = 'trid', hostColor, lang, name, live = false }) {
+    async announce({ code, lang, name, live = false, ...info }) {
       if (hosting && hosting.code === code) { // same room: update it (the sockets are already held)
         clearInterval(hosting.timer);
-        Object.assign(hosting, { kind, hostColor, lang, name: cleanName(name), live });
+        Object.assign(hosting, { info, lang, name: cleanName(name), live });
       } else {
         start(); // synchronously, so the relay sockets stay open across the lobby view switching off
         await this.unannounce();
-        hosting = { code, kind, hostColor, lang, name: cleanName(name), since: now(), live };
+        hosting = { code, info, lang, name: cleanName(name), since: now(), live };
       }
       const h = hosting;
       const send = async () => {
         if (hosting !== h) return;
-        h.last = await publish({ code, kind: h.kind, hostColor: h.hostColor, lang: h.lang, name: h.name, since: h.since, status: h.live ? 'closed' : 'open', ...(h.live ? { live: true } : {}) }, TTL_S);
+        h.last = await publish({ ...h.info, code, lang: h.lang, name: h.name, since: h.since, status: h.live ? 'closed' : 'open', ...(h.live ? { live: true } : {}) }, TTL_S);
       };
       await send();
       hosting.timer = setInterval(send, REFRESH_S * 1000);
@@ -200,7 +213,7 @@ export function createLobby({ schnorr, relays = LOBBY_RELAYS, onRooms = () => {}
       hosting = null;
       clearInterval(h.timer);
       // send the close a few times: relays may rate-limit an update right after the previous one
-      const close = () => publish({ code: h.code, kind: h.kind, hostColor: h.hostColor, lang: h.lang, name: h.name, since: h.since, status: 'closed' }, 60).catch(() => {});
+      const close = () => publish({ ...h.info, code: h.code, lang: h.lang, name: h.name, since: h.since, status: 'closed' }, 60).catch(() => {});
       await close();
       setTimeout(close, 2000);
       setTimeout(close, 8000);
