@@ -40,8 +40,6 @@ cpSync(join(root, 'website/assets'), join(OUT, 'assets'), { recursive: true });
 cpSync(join(root, 'docs/play/icons'), join(OUT, 'play/icons'), { recursive: true });
 execFileSync(process.execPath, [join(root, 'scripts/build-web.mjs'), '--target=pages', `--site=${SITE}`, join(OUT, 'play/index.html')], { stdio: 'inherit' });
 pages.push(['/play/', 0.9]);
-execFileSync(process.execPath, [join(root, 'scripts/build-confini.mjs'), `--site=${SITE}`, join(OUT, 'confini')], { stdio: 'inherit' });
-pages.push(['/confini/', 0.8]);
 
 // --- shared pieces --------------------------------------------------------------------------
 const playBox = (text, href = '/play/', label = 'Play now') =>

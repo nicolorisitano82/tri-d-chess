@@ -19,7 +19,7 @@
 - **Chinese checkers for two**: the 121-hole star on a round walnut board, glass marbles, steps and chains of hops (the app finds the route), win by filling the opposite point.
 - **Viking chess (hnefatafl)**: Fetlar rules on the 11×11 board: the king and 12 defenders against 24 attackers, capture by sandwiching, hostile throne and corners, the king escapes to a corner or is surrounded on four sides; the attackers also win by enclosing every defender.
 - **Draughts in five variants**: Italian, international (10×10), English (checkers), Russian and Brazilian, each with its own capture rules.
-- **Confini, a world conquest game** (separate page, `/confini/`): 2–6 players on a map generated for every game, from 18 to 90 territories. Dice battles, continents, territory cards, secret missions or total conquest; people and computers together, on one screen or online with rooms, chat, spectators, turn clock and replay. No MCP, undo or hints.
+- **Sister game**: [Borderdice](https://nicolorisitano82.github.io/borderdice/), world conquest with dice on a new map every game, in [its own repository](https://github.com/nicolorisitano82/borderdice).
 - **Computer opponent**: 5 levels (Beginner → Master) × 3 styles (balanced, aggressive, cautious), set separately for White and Black.
 - **Online play, no game server**: share a room code; [Trystero](https://github.com/dmotz/trystero) finds the other player through public Nostr relays, then the game flows directly between the two browsers over encrypted WebRTC. Reconnect with the same code. Online games are human vs human only.
 - **Serverless lobby**: public rooms are announced as signed, expiring Nostr events (NIP-78 / NIP-40) with a throwaway key, so anyone can see who is waiting and join with one tap; uncheck the box for a private, code-only room.
@@ -92,8 +92,6 @@ MCP tools: `get_rules`, `get_game_state`, `get_legal_moves`, `make_move` (square
 | `server.js` | Express: UI, REST + SSE, network endpoints, MCP server |
 | `electron/main.js` | macOS app |
 | `public/` | Three.js client: `app.js`, `pieces.js`, `chess-view.js` (medieval board), `i18n.js`, `net.js` (P2P), `chat.js`, `lobby.js` |
-| `public/confini/`, `public/nick.js` | Confini: map generator, rules, computer player, rooms, 3D board; nickname rules |
-| `scripts/build-confini.mjs` | builds Confini into `docs/confini/` and `site/confini/` (run by the two scripts below) |
 | `scripts/build-web.mjs` | standalone pages: `npm run pages` → `docs/play/`, `npm run web` → `dist-web/` |
 | `scripts/build-site.mjs`, `website/` | static English website + game at `/play/`: `npm run site:altervista` → `site/` |
 | `scripts/deploy-site.mjs` | `npm run deploy`: uploads only changed files of `site/` by FTP (lftp) as `*.__new`, verifies each over HTTPS, then renames them live — no half-written files for visitors (`--dry-run`, `--all`) |
@@ -129,7 +127,7 @@ Not affiliated with any science-fiction franchise. Piece designs are original.
 - **Accessibilità**: mosse da tastiera (`b2W b4N`, `QL1 QL3`, `e2e4`, `0-0`; tasto M), mosse e stato annunciati ai lettori di schermo, descrizione testuale della posizione, tema ad alto contrasto, animazioni ridotte se il sistema lo chiede.
 - **Pannello compatto** (desktop): bottone ◂ o tasto P, restano solo turno e mosse in trasparenza.
 - **Notifiche** nelle partite in rete: con la scheda in background avvisa di mosse, chat, ingresso dell'avversario, rivincita e fine partita (notifica di sistema e contatore nel titolo).
-- **Confini, conquista del mondo** (pagina a parte, `/confini/`): da 2 a 6 giocatori su una mappa generata a ogni partita, da 18 a 90 territori. Battaglie coi dadi, continenti, carte territorio, obiettivi segreti o conquista totale; persone e computer insieme, sullo stesso schermo o in rete con stanze, chat, spettatori, tempo per turno e replay. Senza MCP, annulla e suggerimenti.
+- **Gioco gemello**: [Borderdice](https://nicolorisitano82.github.io/borderdice/), conquista del mondo coi dadi su una mappa nuova a ogni partita, in [un repository a parte](https://github.com/nicolorisitano82/borderdice).
 - **Computer**: 5 livelli (Principiante → Maestro) × 3 stili (equilibrato, aggressivo, prudente), separati per Bianco e Nero.
 - **Annulla e suggerimento** (solo partite in locale, contro il computer o in due sullo stesso schermo): Annulla toglie la tua ultima mossa e la risposta del computer; Suggerisci chiede al computer (livello 4) la mossa migliore e la segna con un anello dorato.
 - **In rete senza server**: condividi un codice stanza; Trystero trova l'avversario tramite relay Nostr pubblici, poi la partita viaggia direttamente tra i due browser via WebRTC cifrato. Ci si può ricollegare con lo stesso codice. Le partite in rete sono solo umano contro umano.

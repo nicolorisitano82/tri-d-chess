@@ -337,8 +337,6 @@ body = body.replace(/\s*<script type="module" src="\/net.js"><\/script>\n?/, '\n
 body = must(body, '<div class="block" id="statusBlock">\n      <div id="status"', '<div class="block" id="statusBlock">\n      <div id="status"', 'status block');
 body = must(body, '<div class="bar" style="background:var(--lilac)" data-i18n="ui.log">', '<div class="bar logbar" style="background:var(--lilac)" data-i18n="ui.log">', 'log bar');
 body = body.split('<option value="ai" data-i18n="opt.ai">AI (MCP)</option>').join('');
-// Confini is a page of its own next to /play/ (scripts/build-confini.mjs); the single-file version has no link to it
-body = PAGES ? must(body, 'href="/confini/"', 'href="../confini/"', 'Confini link') : body.replace(/\s*<a class="golink"[^\n]*<\/a>/, '');
 if (!PAGES) body = body.split('<option value="remote" hidden data-i18n="name.remote">In rete</option>').join('');
 body = must(body, '<button class="lilac" id="btnStats" data-i18n="ui.stats">Statistiche</button>', '<button class="lilac" id="btnStats" data-i18n="ui.stats">Statistiche</button>\n        <button class="peach" id="btnMore" style="background:var(--peach)" data-i18n="ui.options">Opzioni</button>', 'stats button');
 // default: black = computer
